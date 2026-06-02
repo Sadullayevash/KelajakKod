@@ -1,0 +1,248 @@
+<!DOCTYPE html>
+<html lang="uz">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Pul Yig'uvchi Smart Tracker | Shohsanam</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=Space+Mono:wght@400;700&display=swap" rel="stylesheet">
+    
+    <style>
+        :root {
+            --bg-color: #0c0a1d;
+            --card-bg: #14112e;
+            --card-border: rgba(255, 255, 255, 0.06);
+            --text-main: #f1f5f9;
+            --text-muted: #64748b;
+            --accent-green: #00e87a;
+            --accent-cyan: #00c6ff;
+            --accent-pink: #ff4081;
+        }
+
+        * { margin: 0; padding: 0; box-sizing: border-box; font-family: 'Plus Jakarta Sans', sans-serif; }
+        body { background: var(--bg-color); color: var(--text-main); min-height: 100vh; padding: 0 20px 40px 20px; }
+        
+        .tracker-container { max-width: 1000px; margin: 0 auto; width: 100%; }
+
+        /* Navbar */
+        nav { display: flex; justify-content: space-between; align-items: center; padding: 20px 0; border-bottom: 1px solid var(--card-border); margin-bottom: 30px; }
+        .nav-logo { font-size: 20px; font-weight: 800; color: #fff; text-decoration: none; }
+        .nav-logo span { color: var(--accent-cyan); }
+        .back-btn { background: rgba(255, 255, 255, 0.02); border: 1px solid var(--card-border); color: #cbd5e1; padding: 10px 18px; border-radius: 10px; text-decoration: none; font-size: 14px; font-weight: 600; display: inline-flex; align-items: center; gap: 8px; transition: 0.3s; }
+        .back-btn:hover { background: rgba(0, 198, 255, 0.1); border-color: var(--accent-cyan); color: #fff; }
+
+        /* Progress Bar (Maqsad paneli) */
+        .target-card { background: var(--card-bg); border: 1px solid var(--card-border); padding: 30px; border-radius: 20px; margin-bottom: 25px; box-shadow: 0 10px 30px rgba(0,0,0,0.3); }
+        .target-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 15px; }
+        .target-title h2 { font-size: 22px; font-weight: 800; color: #fff; }
+        .target-title p { color: var(--text-muted); font-size: 14px; margin-top: 4px; }
+        .target-amount { text-align: right; font-family: 'Space Mono', monospace; }
+        .target-amount .current { font-size: 28px; font-weight: 800; color: var(--accent-green); }
+        .target-amount .goal { font-size: 18px; color: var(--text-muted); }
+
+        .progress-bar-bg { width: 100%; height: 16px; background: rgba(255,255,255,0.04); border-radius: 30px; overflow: hidden; position: relative; border: 1px solid rgba(255,255,255,0.02); }
+        .progress-bar-fill { height: 100%; width: 0%; background: linear-gradient(90deg, var(--accent-green), var(--accent-cyan)); border-radius: 30px; transition: width 0.5s ease; }
+        .progress-percent { position: absolute; right: 15px; top: -2px; font-size: 11px; font-weight: 800; color: #fff; line-height: 16px; }
+
+        /* Ikki ustunli qism */
+        .grid-layout { display: grid; grid-template-columns: 1fr 1.5fr; gap: 25px; }
+        .card { background: var(--card-bg); border: 1px solid var(--card-border); padding: 24px; border-radius: 16px; }
+        .card h3 { font-size: 18px; font-weight: 700; margin-bottom: 20px; display: flex; align-items: center; gap: 10px; }
+
+        /* Forma elementlari */
+        .form-group { margin-bottom: 18px; }
+        .form-group label { display: block; font-size: 13px; color: #cbd5e1; margin-bottom: 8px; font-weight: 600; }
+        .form-control { width: 100%; background: rgba(255,255,255,0.03); border: 1px solid var(--card-border); padding: 12px; border-radius: 10px; color: #fff; outline: none; font-size: 14px; transition: 0.3s; }
+        .form-control:focus { border-color: var(--accent-cyan); background: rgba(0, 198, 255, 0.02); }
+        
+        .submit-btn { width: 100%; background: linear-gradient(135deg, var(--accent-green), #00b35c); color: #0c0a1d; border: none; padding: 14px; border-radius: 10px; font-size: 15px; font-weight: 700; cursor: pointer; transition: 0.3s; display: flex; justify-content: center; align-items: center; gap: 8px; }
+        .submit-btn:hover { transform: translateY(-2px); box-shadow: 0 5px 15px rgba(0, 232, 122, 0.3); }
+
+        /* Tarix jadvali */
+        .table-wrapper { overflow-x: auto; max-height: 280px; }
+        table { width: 100%; border-collapse: collapse; text-align: left; }
+        th { padding: 12px; color: var(--text-muted); font-size: 13px; font-weight: 600; border-bottom: 1px solid var(--card-border); }
+        td { padding: 14px 12px; font-size: 14px; border-bottom: 1px solid rgba(255,255,255,0.02); }
+        .amount-tag { color: var(--accent-green); font-weight: 700; font-family: 'Space Mono', monospace; }
+
+        /* Bo'sh holat xabari */
+        .empty-msg { text-align: center; color: var(--text-muted); padding: 30px 0; font-size: 14px; }
+
+        @media (max-width: 768px) { .grid-layout { grid-template-columns: 1fr; } }
+    </style>
+</head>
+<body>
+
+<div class="tracker-container">
+    <nav>
+        <a href="#" class="nav-logo">Smart<span>Saver</span></a>
+        <a href="index.html" class="back-btn"><i class="fa-solid fa-house"></i> Portfolio</a>
+    </nav>
+
+    <section class="target-card">
+        <div class="target-header">
+            <div class="target-title">
+                <h2 id="view-target-name">MacBook Pro M3</h2>
+                <p id="view-target-desc">Dasturlash va yangi loyihalar ustida ishlash uchun</p>
+            </div>
+            <div class="target-amount">
+                <div class="current" id="view-current-saved">$0</div>
+                <div class="goal">maqsad: <span id="view-goal-price">$2,000</span></div>
+            </div>
+        </div>
+        <div class="progress-bar-bg">
+            <div class="progress-bar-fill" id="progress-fill"></div>
+            <div class="progress-percent" id="progress-percent">0%</div>
+        </div>
+    </section>
+
+    <div class="grid-layout">
+        <div class="card">
+            <h3><i class="fa-solid fa-piggy-bank" style="color: var(--accent-cyan);"></i> Pul qo'shish</h3>
+            <form id="save-form" onsubmit="saveMoney(event)">
+                <div class="form-group">
+                    <label>Qancha pul qo'shasiz? ($)</label>
+                    <input type="number" id="save-amount" class="form-control" placeholder="Masalan: 150" required min="1">
+                </div>
+                <div class="form-group">
+                    <label>Izoh / Manba</label>
+                    <input type="text" id="save-note" class="form-control" placeholder="Masalan: Stipendiya, Ish haqi" required>
+                </div>
+                <button type="submit" class="submit-btn"><i class="fa-solid fa-plus"></i> Seifga tashlash</button>
+            </form>
+            
+            <hr style="border: 0; border-top: 1px solid var(--card-border); margin: 20px 0;">
+            
+            <button onclick="toggleSettings()" class="back-btn" style="width: 100%; justify-content: center; font-size: 13px;"><i class="fa-solid fa-gear"></i> Maqsadni o'zgartirish</button>
+            
+            <div id="settings-box" style="display: none; margin-top: 15px;">
+                <div class="form-group">
+                    <label>Yangi maqsad nomi</label>
+                    <input type="text" id="set-name" class="form-control" value="MacBook Pro M3">
+                </div>
+                <div class="form-group">
+                    <label>Kerakli summa ($)</label>
+                    <input type="number" id="set-price" class="form-control" value="2000">
+                </div>
+                <button onclick="updateTargetSettings()" class="submit-btn" style="background: var(--accent-cyan); font-size: 13px; padding: 10px;">Saqlash</button>
+            </div>
+        </div>
+
+        <div class="card">
+            <h3><i class="fa-solid fa-clock-rotate-left" style="color: var(--accent-green);"></i> Jamg'arish tarixi</h3>
+            <div class="table-wrapper">
+                <table id="history-table">
+                    <thead>
+                        <tr>
+                            <th>Sana</th>
+                            <th>Manba / Izoh</th>
+                            <th>Miqdor</th>
+                        </tr>
+                    </thead>
+                    <tbody id="history-rows">
+                        </tbody>
+                </table>
+                <div id="no-data" class="empty-msg">Hozircha seifga pul tashlanmadi.</div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+    // Brauzer xotirasidan (LocalStorage) ma'lumotlarni o'qish yoki boshlang'ich qiymat o'rnatish
+    let targetConfig = JSON.parse(localStorage.getItem('targetConfig')) || { name: "MacBook Pro M3", desc: "Dasturlash uchun professional noutbuk", goal: 2000 };
+    let savedHistory = JSON.parse(localStorage.getItem('savedHistory')) || [];
+    let currentSaved = JSON.parse(localStorage.getItem('currentSaved')) || 0;
+
+    // UI interfeysini yangilash funksiyasi
+    function updateUI() {
+        document.getElementById('view-target-name').innerText = targetConfig.name;
+        document.getElementById('view-goal-price').innerText = '$' + targetConfig.goal.toLocaleString();
+        document.getElementById('view-current-saved').innerText = '$' + currentSaved.toLocaleString();
+
+        // Foizni va progress barni hisoblash
+        let percent = Math.round((currentSaved / targetConfig.goal) * 100);
+        if (percent > 100) percent = 100; // 100% dan oshib ketmasligi uchun
+
+        document.getElementById('progress-fill').style.width = percent + '%';
+        document.getElementById('progress-percent').innerText = percent + '%';
+
+        // Jadvalni to'ldirish
+        const rowsContainer = document.getElementById('history-rows');
+        const noDataMsg = document.getElementById('no-data');
+        
+        rowsContainer.innerHTML = '';
+        if (savedHistory.length === 0) {
+            noDataMsg.style.display = 'block';
+        } else {
+            noDataMsg.style.display = 'none';
+            savedHistory.forEach(item => {
+                let tr = document.createElement('tr');
+                tr.innerHTML = `
+                    <td style="color: var(--text-muted);">${item.date}</td>
+                    <td style="font-weight: 500;">${item.note}</td>
+                    <td class="amount-tag">+$${item.amount.toLocaleString()}</td>
+                `;
+                rowsContainer.insertBefore(tr, rowsContainer.firstChild); // Yangi qo'shilganini tepaga chiqaradi
+            });
+        }
+    }
+
+    // Yangi pul qo'shish amali
+    function saveMoney(event) {
+        event.preventDefault();
+
+        let amount = parseInt(document.getElementById('save-amount').value);
+        let note = document.getElementById('save-note').value;
+        
+        // Bugungi sanani olish
+        let today = new Date();
+        let dateString = today.getDate() + '-' + today.toLocaleString('uz', { month: 'short' }) + ', ' + today.getFullYear();
+
+        // Ma'lumotlarni yangilash
+        currentSaved += amount;
+        savedHistory.push({ date: dateString, note: note, amount: amount });
+
+        // Xotiraga yozish
+        localStorage.setItem('currentSaved', currentSaved);
+        localStorage.setItem('savedHistory', JSON.stringify(savedHistory));
+
+        // UI yangilash va formani tozalash
+        updateUI();
+        document.getElementById('save-amount').value = '';
+        document.getElementById('save-note').value = '';
+
+        // Agar maqsadga erishilgan bo'lsa tabriklash
+        if (currentSaved >= targetConfig.goal) {
+            alert("Tabriklaymiz! Siz kerakli mablag'ni yig'dingiz va maqsadingizga erishdingiz! 🎉");
+        }
+    }
+
+    // Sozlamalar bo'limini ochish/yopish
+    function toggleSettings() {
+        const box = document.getElementById('settings-box');
+        box.style.display = box.style.display === 'none' ? 'block' : 'none';
+    }
+
+    // Maqsad parametrlarini o'zgartirish
+    function updateTargetSettings() {
+        let newName = document.getElementById('set-name').value;
+        let newPrice = parseInt(document.getElementById('set-price').value);
+
+        if (newName && newPrice > 0) {
+            targetConfig.name = newName;
+            targetConfig.goal = newPrice;
+            
+            localStorage.setItem('targetConfig', JSON.stringify(targetConfig));
+            updateUI();
+            toggleSettings();
+        }
+    }
+
+    // Sahifa birinchi marta ochilganda ishga tushirish
+    window.onload = function() {
+        updateUI();
+    }
+</script>  
+</body>
+</html>

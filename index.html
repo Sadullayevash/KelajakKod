@@ -1,0 +1,1082 @@
+<!DOCTYPE html>
+<html lang="uz">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Shohsanam | Frontend Developer Portfolio</title>
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+<link href="https://fonts.googleapis.com/css2?family=Space+Mono:ital,wght@0,400;0,700;1,400&family=Syne:wght@400;500;700;800&display=swap" rel="stylesheet">
+<style>
+:root {
+  --bg: #151515;
+  --bg2: #1f1f1f;
+  --bg3: #2a2a2a;
+
+  --green: #00e87a;
+  --green-dim: #00e87a22;
+  --green-mid: #00e87a55;
+
+  --text: #f5f5f5;
+  --text-muted: #8a8a8a;
+  --text-dim: #b0b0b0;
+
+  --border: #333;
+
+  --mono: 'Space Mono', monospace;
+  --display: 'Syne', sans-serif;
+}
+  *, *::before, *::after { margin: 0; padding: 0; box-sizing: border-box; }
+ 
+  html { scroll-behavior: smooth; }
+ 
+  body {
+    background: var(--bg);
+    color: var(--text);
+    font-family: var(--mono);
+    overflow-x: hidden;
+    cursor: none;
+  }
+ 
+  /* custom cursor */
+  .cursor {
+    position: fixed;
+    width: 12px; height: 12px;
+    background: var(--green);
+    border-radius: 50%;
+    pointer-events: none;
+    z-index: 9999;
+    transform: translate(-50%, -50%);
+    transition: transform 0.1s, width 0.2s, height 0.2s;
+    mix-blend-mode: difference;
+  }
+  .cursor-ring {
+    position: fixed;
+    width: 36px; height: 36px;
+    border: 1px solid var(--green-mid);
+    border-radius: 50%;
+    pointer-events: none;
+    z-index: 9998;
+    transform: translate(-50%, -50%);
+    transition: transform 0.18s ease, width 0.2s, height 0.2s, border-color 0.2s;
+  }
+ 
+  /* noise overlay */
+  body::before {
+    content: '';
+    position: fixed;
+    inset: 0;
+    background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='0.03'/%3E%3C/svg%3E");
+    pointer-events: none;
+    z-index: 9990;
+    opacity: 0.4;
+  }
+ 
+  /* nav */
+  nav {
+    position: fixed;
+    top: 0; left: 0; right: 0;
+    padding: 1.25rem 2rem;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    z-index: 100;
+    border-bottom: 1px solid var(--border);
+    background: rgba(10,10,10,0.85);
+    backdrop-filter: blur(12px);
+  }
+  .nav-logo {
+    font-family: var(--display);
+    font-weight: 800;
+    font-size: 18px;
+    color: var(--text);
+    text-decoration: none;
+    letter-spacing: -0.02em;
+  }
+  .nav-logo span { color: var(--green); }
+  .nav-links { display: flex; gap: 2rem; }
+  .nav-links a {
+    font-size: 11px;
+    color: var(--text-muted);
+    text-decoration: none;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    transition: color 0.2s;
+  }
+  .nav-links a:hover { color: var(--green); }
+  .nav-status {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    font-size: 11px;
+    color: var(--text-muted);
+  }
+  .status-dot {
+    width: 6px; height: 6px;
+    border-radius: 50%;
+    background: var(--green);
+    animation: pulse 2s infinite;
+  }
+  @keyframes pulse { 0%,100%{opacity:1} 50%{opacity:0.3} }
+ 
+  /* hero */
+  .hero {
+    min-height: 100vh;
+    display: flex;
+    align-items: center;
+    padding: 8rem 2rem 4rem;
+    position: relative;
+    overflow: hidden;
+  }
+  .hero-grid {
+    position: absolute;
+    inset: 0;
+    background-image:
+      linear-gradient(var(--border) 1px, transparent 1px),
+      linear-gradient(90deg, var(--border) 1px, transparent 1px);
+    background-size: 60px 60px;
+    opacity: 0.3;
+    mask-image: radial-gradient(ellipse 80% 80% at 50% 50%, black 20%, transparent 100%);
+  }
+  .hero-glow {
+    position: absolute;
+    width: 600px; height: 600px;
+    border-radius: 50%;
+    background: radial-gradient(circle, var(--green-dim) 0%, transparent 70%);
+    top: 50%; left: 50%;
+    transform: translate(-50%, -50%);
+    pointer-events: none;
+  }
+  .hero-content {
+    position: relative;
+    max-width: 900px;
+    margin: 0 auto;
+    width: 100%;
+  }
+  .hero-label {
+    font-size: 11px;
+    color: var(--green);
+    letter-spacing: 0.15em;
+    text-transform: uppercase;
+    margin-bottom: 1.5rem;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    opacity: 0;
+    animation: fadeUp 0.6s 0.2s forwards;
+  }
+  .hero-label::before {
+    content: '';
+    display: block;
+    width: 32px;
+    height: 1px;
+    background: var(--green);
+  }
+  .hero-name {
+    font-family: var(--display);
+    font-size: clamp(52px, 10vw, 96px);
+    font-weight: 800;    line-height: 0.95;
+    letter-spacing: -0.03em;
+    margin-bottom: 1.5rem;
+    opacity: 0;
+    animation: fadeUp 0.7s 0.35s forwards;
+  }
+  .hero-name .green { color: var(--green); }
+  .hero-name .outline {
+    -webkit-text-stroke: 1px rgba(240,240,240,0.3);
+    color: transparent;
+  }
+  .hero-desc {
+    font-size: 14px;
+    color: var(--text-dim);
+    line-height: 1.8;
+    max-width: 480px;
+    margin-bottom: 2.5rem;
+    opacity: 0;
+    animation: fadeUp 0.7s 0.5s forwards;
+  }
+  .hero-desc span { color: var(--text); }
+  .hero-cta {
+    display: flex;
+    gap: 12px;
+    flex-wrap: wrap;
+    opacity: 0;
+    animation: fadeUp 0.7s 0.65s forwards;
+  }
+  .btn-primary {
+    padding: 12px 28px;
+    background: var(--green);
+    color: #000;
+    font-family: var(--mono);
+    font-size: 12px;
+    font-weight: 700;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    text-decoration: none;
+    border: none;
+    cursor: none;
+    transition: transform 0.15s, box-shadow 0.15s;
+  }
+  .btn-primary:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 8px 32px var(--green-mid);
+  }
+  .btn-outline {
+    padding: 12px 28px;
+    background: transparent;
+    color: var(--text);
+    font-family: var(--mono);
+    font-size: 12px;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    text-decoration: none;
+    border: 1px solid var(--border);
+    cursor: none;
+    transition: border-color 0.2s, color 0.2s;
+  }
+  .btn-outline:hover { border-color: var(--green); color: var(--green); }
+ 
+  .hero-scroll {
+    position: absolute;
+    bottom: 2.5rem;
+    right: 2rem;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 6px;
+    opacity: 0;
+    animation: fadeIn 1s 1.2s forwards;
+  }
+  .hero-scroll span {
+    font-size: 10px;
+    color: var(--text-muted);
+    letter-spacing: 0.15em;
+    text-transform: uppercase;
+    writing-mode: vertical-rl;
+  }
+  .scroll-line {
+    width: 1px;
+    height: 48px;
+    background: linear-gradient(to bottom, var(--green), transparent);
+    animation: scrollAnim 1.5s ease-in-out infinite;
+  }
+  @keyframes scrollAnim {
+    0% { transform: scaleY(0); transform-origin: top; }
+    50% { transform: scaleY(1); transform-origin: top; }
+    51% { transform-origin: bottom; }
+    100% { transform: scaleY(0); transform-origin: bottom; }
+  }
+ 
+  @keyframes fadeUp {
+    from { opacity: 0; transform: translateY(24px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+  @keyframes fadeIn {
+    from { opacity: 0; }
+    to { opacity: 1; }
+  }
+ 
+  /* sections */
+  section {
+    padding: 6rem 2rem;
+    max-width: 900px;
+    margin: 0 auto;
+  }
+  .section-header {
+    display: flex;
+    align-items: center;
+    gap: 16px;
+    margin-bottom: 3rem;
+  }
+  .section-num {
+    font-size: 11px;
+    color: var(--green);
+    letter-spacing: 0.1em;
+  }
+  .section-title {
+    font-family: var(--display);
+    font-size: 32px;
+    font-weight: 700;
+    letter-spacing: -0.02em;
+  }
+  .section-line {
+    flex: 1;
+    height: 1px;
+    background: var(--border);
+  }
+ 
+  /* about */
+  .about-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 3rem;
+    align-items: start;
+  }
+  .about-text p {
+    font-size: 14px;
+    color: var(--text-dim);
+    line-height: 1.9;
+    margin-bottom: 1rem;
+  }
+  .about-text p span { color: var(--text); }
+  .about-text p .accent { color: var(--green); }
+  .about-card {
+    background: var(--bg2);
+    border: 1px solid var(--border);
+    padding: 1.5rem;
+    position: relative;
+    overflow: hidden;
+  }
+  .about-card::before {
+    content: '';
+    position: absolute;
+    top: 0; left: 0;
+    width: 100%; height: 2px;
+    background: var(--green);
+  }
+  .about-card-label {
+    font-size: 10px;
+    color: var(--green);
+    letter-spacing: 0.15em;
+    text-transform: uppercase;
+    margin-bottom: 1rem;
+  }
+  .about-item {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 0.75rem 0;
+    border-bottom: 1px solid var(--border);
+    font-size: 13px;
+  }
+  .about-item:last-child { border-bottom: none; }
+  .about-item-key { color: var(--text-muted); }
+  .about-item-val { color: var(--text); }
+  .about-item-val.green { color: var(--green); }
+ 
+  /* ko'nikmalar */
+  .skills-container { display: flex; flex-direction: column; gap: 2rem; }
+  .skill-group-label {
+    font-size: 11px;
+    color: var(--text-muted);
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    margin-bottom: 1rem;
+    border-left: 2px solid var(--green);
+    padding-left: 8px;
+  }
+  .skills-list { display: flex; flex-direction: column; gap: 14px; margin-bottom: 1rem; }
+  .skill-progress-wrapper { display: flex; flex-direction: column; gap: 6px; }
+  .skill-info-row { display: flex; justify-content: space-between; font-size: 12px; color: var(--text-dim); }
+  .skill-name { font-weight: 500; }
+  .skill-percentage { color: var(--green); font-family: var(--mono); }
+  .progress-bar-bg { width: 100%; height: 6px; background: var(--bg3); border-radius: 2px; overflow: hidden; position: relative; }
+  .progress-bar-fill { height: 100%; background: var(--green); width: 0%; transition: width 1.5s cubic-bezier(0.1, 0.8, 0.3, 1); box-shadow: 0 0 8px var(--green); }
+  
+  .skill-chips { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 5px; }
+  .chip {
+    padding: 6px 14px; font-size: 12px; border: 1px solid var(--border); color: var(--text-dim); transition: 0.2s; cursor: default;
+  }
+  .chip:hover { border-color: var(--green); color: var(--green); background: var(--green-dim); }
+  .chip.soon { opacity: 0.35; font-style: italic; }
+ 
+  /* projects */
+  .projects-grid { display: grid; gap: 1px; background: var(--border); }
+  .project-card {
+    background: var(--bg);
+    padding: 2rem;
+    display: grid;
+    grid-template-columns: auto 1fr auto;
+    gap: 1.5rem;
+    align-items: center;
+    transition: background 0.2s;
+    text-decoration: none;
+    color: inherit;
+  }
+  .project-card:hover { background: var(--bg2); }
+  .project-num {
+    font-size: 11px;
+    color: var(--green);
+    letter-spacing: 0.08em;
+    min-width: 32px;
+  }
+  .project-name {
+    font-family: var(--display);
+    font-size: 18px;
+    font-weight: 700;
+    margin-bottom: 4px;
+  }
+  .project-desc { font-size: 12px; color: var(--text-muted); line-height: 1.6; }
+  .project-tags { display: flex; gap: 6px; margin-top: 8px; flex-wrap: wrap; }
+  .project-tag {
+    font-size: 10px;
+    color: var(--green);
+    background: var(--green-dim);
+    padding: 2px 8px;
+    letter-spacing: 0.05em;
+  }
+  .project-arrow {
+    font-size: 18px;
+    color: var(--text-muted);
+    transition: color 0.2s, transform 0.2s;
+  }
+  .project-card:hover .project-arrow { color: var(--green); transform: translate(3px,-3px); }
+
+  /* Games Style */
+  .games-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 15px; margin-top: 20px; }
+  .game-card {
+    background: var(--bg); border: 1px solid var(--border); padding: 25px 15px; border-radius: 4px; text-align: center; transition: 0.3s;
+  }
+  .game-card:hover { border-color: var(--green); background: var(--bg2); }
+  .game-icon { font-size: 28px; margin-bottom: 12px; display: block; color: var(--green); }
+  .game-card h3 { font-family: var(--display); font-size: 15px; margin-bottom: 6px; }
+  .game-card p { font-size: 11px; color: var(--text-muted); }
+ 
+  /* contact */
+  .contact-form { display: flex; flex-direction: column; gap: 16px; max-width: 500px; margin: 2rem auto 0; }
+  .form-group { display: flex; flex-direction: column; gap: 6px; text-align: left; }
+  .form-group label { font-size: 11px; color: var(--text-muted); text-transform: uppercase; letter-spacing: 0.05em; }
+  .contact-form input, .contact-form textarea {
+    width: 100%; background: var(--bg); border: 1px solid var(--border); padding: 12px; font-family: var(--mono); color: var(--text); font-size: 13px; outline: none; transition: 0.2s;
+  }
+  .contact-form input:focus, .contact-form textarea:focus { border-color: var(--green); background: var(--bg2); }
+  .contact-form input::placeholder, .contact-form textarea::placeholder { color: #555; }
+  
+  .contact-inner {
+    background: var(--bg2);
+    border: 1px solid var(--border);
+    padding: 3rem;
+    position: relative;
+    overflow: hidden;
+    text-align: center;
+  }
+  .contact-inner::before {
+    content: '';
+    position: absolute;
+    top: -80px; left: 50%;
+    transform: translateX(-50%);
+    width: 300px; height: 160px;
+    background: radial-gradient(ellipse, var(--green-dim) 0%, transparent 70%);
+    pointer-events: none;
+  }
+  .contact-tag {
+    font-size: 10px;
+    color: var(--green);
+    letter-spacing: 0.15em;
+    text-transform: uppercase;
+    margin-bottom: 1rem;
+  }
+  .contact-title {
+    font-family: var(--display);
+    font-size: 36px;
+    font-weight: 800;
+    letter-spacing: -0.03em;
+    margin-bottom: 1rem;
+  }
+  .contact-sub {
+    font-size: 13px;
+    color: var(--text-muted);
+    line-height: 1.8;
+    max-width: 420px;
+    margin: 0 auto 1.5rem;
+  }
+  .contact-links {
+    display: flex;
+    justify-content: center;
+    gap: 12px;
+    flex-wrap: wrap;
+    margin-top: 2rem;
+    border-top: 1px solid var(--border);
+    padding-top: 1.5rem;
+  }
+  .contact-link {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    padding: 10px 16px;
+    border: 1px solid var(--border);
+    color: var(--text-dim);
+    text-decoration: none;
+    font-size: 12px;
+    letter-spacing: 0.06em;
+    transition: border-color 0.2s, color 0.2s;
+  }
+  .contact-link:hover { border-color: var(--green); color: var(--green); }
+
+  footer {
+    padding: 2rem;
+    border-top: 1px solid var(--border);
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    font-size: 11px;
+    color: var(--text-muted);
+    max-width: 100%;
+  }
+  footer span { color: var(--green); }
+ 
+  /* game modals */
+  .game-modal {
+    display: none; position: fixed; top: 0; left: 0; width: 100%; height: 100%;
+    background: rgba(10, 10, 10, 0.85); backdrop-filter: blur(8px);
+    z-index: 2000; align-items: center; justify-content: center;
+  }
+  .modal-content {
+    background: var(--bg2); padding: 30px; border: 1px solid var(--border); text-align: center;
+    position: relative; width: 90%; max-width: 420px; border-top: 2px solid var(--green);
+  }
+  .close-btn { position: absolute; top: 10px; right: 15px; font-size: 24px; cursor: none; color: var(--text-muted); }
+  .close-btn:hover { color: #ef4444; }
+  .game-start-btn { background: var(--green); color: #000; border: none; padding: 10px 20px; font-family: var(--mono); font-size: 11px; font-weight: 700; cursor: none; margin-top: 15px; text-transform: uppercase; }
+
+  canvas { background: var(--bg); border: 1px solid var(--border); margin-top: 10px; }
+  .ttt-board { display: grid; grid-template-columns: repeat(3, 70px); gap: 5px; margin: 20px auto; width: max-content; }
+  .ttt-cell { width: 70px; height: 70px; background: var(--bg); border: 1px solid var(--border); display: flex; align-items: center; justify-content: center; font-size: 20px; font-weight: 700; color: var(--green); }
+
+  /* scrollbar */
+  ::-webkit-scrollbar { width: 4px; }
+  ::-webkit-scrollbar-track { background: var(--bg); }
+  ::-webkit-scrollbar-thumb { background: var(--border); }
+  ::-webkit-scrollbar-thumb:hover { background: var(--green-mid); }
+ 
+  @media (max-width: 768px) {
+    .about-grid { grid-template-columns: 1fr; }
+    .games-grid { grid-template-columns: repeat(2, 1fr); }
+    nav .nav-links { display: none; }
+    .contact-title { font-size: 26px; }
+    footer { flex-direction: column; gap: 6px; text-align: center; }
+  }
+</style>
+</head>
+<body>
+ 
+<div class="cursor" id="cursor"></div>
+<div class="cursor-ring" id="cursorRing"></div>
+
+<nav>
+  <a href="#" class="nav-logo">S<span>.</span>dev</a>
+  <div class="nav-links">
+    <a href="#about">about</a>
+    <a href="#skills">skills</a>
+    <a href="#projects">projects</a>
+    <a href="#games">games</a>
+    <a href="#contact">contact</a>
+  </div>
+  <div class="nav-status">
+    <span class="status-dot"></span>
+    O'rganmoqda
+  </div>
+</nav>
+ 
+<div class="hero">
+  <div class="hero-grid"></div>
+  <div class="hero-glow"></div>
+  <div class="hero-content">
+    <div class="hero-label">Junior Developer</div>
+    <h1 class="hero-name">
+      <span class="green">Shohsanam</span><br>
+      <span class="outline">builds</span>
+    </h1>
+    <p class="hero-desc">
+      Kod dunyosiga <span>yangi qadam qo'ygan dasturchi.</span> Har bir xato — saboq. Har bir loyiha — o'sish. Maqsad: <span>g'oyalarni ishlaydigan narsaga aylantirish.</span>
+    </p>
+    <div class="hero-cta">
+      <a href="#projects" class="btn-primary">Loyihalarni ko'rish</a>
+      <a href="#contact" class="btn-outline">Bog'lanish</a>
+    </div>
+  </div>
+  <div class="hero-scroll">
+    <div class="scroll-line"></div>
+    <span>scroll</span>
+  </div>
+</div>
+
+<section id="about">
+  <div class="section-header">
+    <span class="section-num">01</span>
+    <h2 class="section-title">Men haqimda</h2>
+    <div class="section-line"></div>
+  </div>
+  <div class="about-grid">
+    <div class="about-text">
+      <p>Salom! Men <span>Shohsanam</span> — O'zbekistondan <span>dasturchi bo'lishga intilayotgan</span> yoshman. Kodlashni <span>yangi tilda gaplashishni o'rganish</span> kabi ko'raman — avval qiyin, keyin <span class="accent">sehrli</span>.</p>
+      <p>Har kuni bir narsa o'rganaman. Terminal oynasi mening sevimli "qahramon"im, <span>stack overflow</span> esa eng yaxshi do'stim. Xatolardan qo'rqmayman — ular meni <span>kuchliroq qiladi.</span></p>
+      <p>Kelajakda <span class="accent">real foydalanuvchilar uchun</span> mahsulotlar yaratishni orzu qilaman.</p>
+    </div>
+    <div class="about-card">
+      <div class="about-card-label">// ma'lumotlar</div>
+      <div class="about-item">
+        <span class="about-item-key">ism</span>
+        <span class="about-item-val">Shohsanam</span>
+      </div>
+      <div class="about-item">
+        <span class="about-item-key">joylashuv</span>
+        <span class="about-item-val">O'zbekiston 🇺🇿</span>
+      </div>
+      <div class="about-item">
+        <span class="about-item-key">holat</span>
+        <span class="about-item-val green">● o'rganmoqda</span>
+      </div>
+      <div class="about-item">
+        <span class="about-item-key">maqsad</span>
+        <span class="about-item-val">Junior Dev bo'lish</span>
+      </div>
+      <div class="about-item">
+        <span class="about-item-key">qiziqish</span>
+        <span class="about-item-val">Frontend</span>
+      </div>
+      <div class="about-item">
+        <span class="about-item-key">til</span>
+        <span class="about-item-val">O'zbek, Rus, Ingliz</span>
+      </div>
+    </div>
+  </div>
+</section>
+ 
+<section id="skills">
+  <div class="section-header">
+    <span class="section-num">02</span>
+    <h2 class="section-title">Ko'nikmalar</h2>
+    <div class="section-line"></div>
+  </div>
+  
+
+     <div class="skills-list">
+
+  <div class="skill-progress-wrapper">
+    <div class="skill-info-row">
+      <span class="skill-name">HTML5</span>
+      <span class="skill-percentage">97%</span>
+    </div>
+    <div class="progress-bar-bg">
+      <div class="progress-bar-fill" data-width="97%"></div>
+    </div>
+  </div>
+
+  <div class="skill-progress-wrapper">
+    <div class="skill-info-row">
+      <span class="skill-name">CSS3 / Flexbox / Grid</span>
+      <span class="skill-percentage">95%</span>
+    </div>
+    <div class="progress-bar-bg">
+      <div class="progress-bar-fill" data-width="95%"></div>
+    </div>
+  </div>
+
+  <div class="skill-progress-wrapper">
+    <div class="skill-info-row">
+      <span class="skill-name">Bootstrap 5</span>
+      <span class="skill-percentage">92%</span>
+    </div>
+    <div class="progress-bar-bg">
+      <div class="progress-bar-fill" data-width="92%"></div>
+    </div>
+  </div>
+
+  <div class="skill-progress-wrapper">
+    <div class="skill-info-row">
+      <span class="skill-name">TailwindCSS</span>
+      <span class="skill-percentage">90%</span>
+    </div>
+    <div class="progress-bar-bg">
+      <div class="progress-bar-fill" data-width="90%"></div>
+    </div>
+  </div>
+
+  <div class="skill-progress-wrapper">
+    <div class="skill-info-row">
+      <span class="skill-name">JavaScript (ES6+ / DOM)</span>
+      <span class="skill-percentage">7%</span>
+    </div>
+    <div class="progress-bar-bg">
+      <div class="progress-bar-fill" data-width="7%"></div>
+    </div>
+  </div>
+
+</div>
+    </div>
+
+    <div>
+      <p class="skill-group-label">// versiya nazorati & vositalar</p>
+      <div class="skill-chips">
+        <span class="chip">Git & GitHub</span>
+        <span class="chip">VS Code</span>
+        <span class="chip">Terminal</span>
+        <span class="chip">Figma</span>
+        <span class="chip">Chrome DevTools</span>
+      </div>
+    </div>
+
+    <div>
+      <p class="skill-group-label">// keyingi rejada</p>
+      <div class="skill-chips">
+        <span class="chip soon">React.js</span>
+        <span class="chip soon">Node.js</span>
+        <span class="chip soon">TypeScript</span>
+        <span class="chip soon">Next.js</span>
+      </div>
+    </div>
+  </div>
+</section>
+ 
+<section id="projects">
+  <div class="section-header">
+    <span class="section-num">03</span>
+    <h2 class="section-title">Loyihalar</h2>
+    <div class="section-line"></div>
+  </div>
+
+  <div class="projects-grid">
+
+    <a href="loyiha1.html" target="_blank" class="project-card">
+      <span class="project-num">01</span>
+      <div class="project-info">
+        <h3 class="project-name">BookXon — Onlayn Kitob Do'koni</h3>
+        <p class="project-desc">Janrlar bo'yicha dinamik filtr tizimi, neon savatcha integratsiyasi va premium interfeysga ega interaktiv kitob savdo platformasi.</p>
+        <div class="project-tags">
+          <span class="project-tag">HTML</span>
+          <span class="project-tag">CSS Neon</span>
+          <span class="project-tag">JavaScript Filter</span>
+        </div>
+      </div>
+      <span class="project-arrow">↗</span>
+    </a>
+
+    
+
+    <a href="loyiha2.html" target="_blank" class="project-card">
+      <span class="project-num">02</span>
+      <div class="project-info">
+        <h3 class="project-name">SmartSaver – Aqlli Jamg'arma Tracker</h3>
+        <p class="project-desc"> Belgilangan maqsadlar uchun real vaqt rejimida mablag' yig'ish, dinamik progress-bar progressini kuzatish va barcha kirimlar tarixini LocalStorage tizimi orqali brauzer xotirasida xavfsiz saqlash imkoniyatini beruvchi interaktiv moliyaviy dastur.</p>
+        <div class="project-tags">
+          <span class="project-tag">HTML5</span>
+          <span class="project-tag">CSS3 Neon</span>
+          <span class="project-tag">JavaScript DOM</span>
+        </div>
+      </div>
+      <span class="project-arrow">↗</span>
+    </a>
+
+    <a href="loyiha3.html" target="_blank" class="project-card">
+      <span class="project-num">03</span>
+      <div class="project-info">
+        <h3 class="project-name">UstozTop</h3>
+        <p class="project-desc">Eng yaxshi ustozlarni topish, darslarga tezkor yozilish
+va sifatli ta'lim olish imkonini beruvchi zamonaviy
+onlayn ta'lim platformasi.</p>
+        <div class="project-tags">
+          <span class="project-tag">HTML</span>
+          <span class="project-tag">CSS</span>
+          <span class="project-tag">JavaScript</span>
+        </div>
+      </div>
+      <span class="project-arrow">↗</span>
+    </a>
+
+    <a href="loyiha4.html" target="_blank" class="project-card">
+      <span class="project-num">04</span>
+      <div class="project-info">
+        <h3 class="project-name">Onlayn Test Platformasi</h3>
+        <p class="project-desc">Interaktiv vaqt nazorati (taymer), jonli natijalar va foizlarni hisoblovchi aqlli test yechish tizimi.</p>
+        <div class="project-tags">
+          <span class="project-tag">DOM</span>
+          <span class="project-tag">JS Logic</span>
+          <span class="project-tag">Timer</span>
+        </div>
+      </div>
+      <span class="project-arrow">↗</span>
+    </a>
+
+  </div>
+</section>
+
+<section id="games">
+  <div class="section-header">
+    <span class="section-num">04</span>
+    <h2 class="section-title">O'yinlar Hududi</h2>
+    <div class="section-line"></div>
+  </div>
+  
+  <div class="games-grid">
+    <div class="game-card" onclick="openGameModal('snakeModal')">
+        <i class="fa-solid fa-worm game-icon"></i>
+        <h3>Snake (Iloncha)</h3>
+        <p>Klassik retro iloncha.</p>
+    </div>
+    <div class="game-card" onclick="openGameModal('ticTacToeModal')">
+        <i class="fa-solid fa-gamepad game-icon"></i>
+        <h3>Tic-Tac-Toe</h3>
+        <p>Mantiqiy X-O o'yini.</p>
+    </div>
+    <div class="game-card" onclick="openGameModal('guessModal')">
+        <i class="fa-solid fa-arrow-up-9-digit game-icon"></i>
+        <h3>Sonni Topish</h3>
+        <p>Yashirin son mantiqi.</p>
+    </div>
+    <div class="game-card" onclick="openGameModal('clickerModal')">
+        <i class="fa-solid fa-stopwatch game-icon"></i>
+        <h3>Clicker</h3>
+        <p>Tezkor klik testi.</p>
+    </div>
+    <div class="game-card" onclick="openGameModal('rpsModal')">
+        <i class="fa-solid fa-hand-scissors game-icon"></i>
+        <h3>Tosh-Qaychi-Qogoz</h3>
+        <p>Botga qarshi kurash.</p>
+    </div>
+  </div>
+</section>
+ 
+<section id="contact">
+  <div class="section-header">
+    <span class="section-num">05</span>
+    <h2 class="section-title">Bog'lanish</h2>
+    <div class="section-line"></div>
+  </div>
+  <div class="contact-inner">
+    <p class="contact-tag">// ochiq muloqotga</p>
+    <p class="contact-sub">Hamkorlik, maslahat yoki shunchaki salom — quyidagi formani to'ldiring yoki ijtimoiy tarmoqlar orqali aloqaga chiqing.</p>
+    
+    <form class="contact-form" id="msgForm">
+      <div class="form-group">
+        <label>Ismingiz</label>
+        <input type="text" placeholder="Masalan: Shaxzoda" required>
+      </div>
+      <div class="form-group">
+        <label>Email manzilingiz</label>
+        <input type="email" placeholder="example@gmail.com" required>
+      </div>
+      <div class="form-group">
+        <label>Xabaringiz</label>
+        <textarea placeholder="Xabaringizni shu yerga yozing..." rows="4" required></textarea>
+      </div>
+      <button type="submit" class="btn-primary" style="align-self: flex-start;">Yuborish</button>
+    </form>
+
+    <div class="contact-links">
+      <a href="mailto:sadullayeva90@gmail.com" class="contact-link">✉ Email</a>
+      <a href="https://github.com/Sadullayevash" target="_blank" class="contact-link">⌥ GitHub</a>
+      <a href="https://linkedin.com" target="_blank" class="contact-link">⬡ LinkedIn</a>
+      <a href="https://t.me/shohsanam" target="_blank" class="contact-link">✈ Telegram</a>
+    </div>
+  </div>
+</section>
+ 
+<footer style="justify-content: center; gap: 10px;">
+  <span>© 2026 Portfolio. Barcha huquqlar himoyalangan.</span>
+</footer>
+
+<div class="game-modal" id="snakeModal">
+    <div class="modal-content">
+        <span class="close-btn" onclick="closeGameModal('snakeModal')">&times;</span>
+        <h2 style="font-family: var(--display); font-size: 20px;">Snake (Iloncha)</h2>
+        <canvas id="snakeCanvas" width="300" height="300"></canvas><br>
+        <button class="game-start-btn" onclick="initSnake()">Boshlash</button>
+    </div>
+</div>
+
+<div class="game-modal" id="ticTacToeModal">
+    <div class="modal-content">
+        <span class="close-btn" onclick="closeGameModal('ticTacToeModal')">&times;</span>
+        <h2 style="font-family: var(--display); font-size: 20px;">Tic-Tac-Toe</h2>
+        <div class="ttt-board">
+            <div class="ttt-cell" onclick="playTTT(0)"></div>
+            <div class="ttt-cell" onclick="playTTT(1)"></div>
+            <div class="ttt-cell" onclick="playTTT(2)"></div>
+            <div class="ttt-cell" onclick="playTTT(3)"></div>
+            <div class="ttt-cell" onclick="playTTT(4)"></div>
+            <div class="ttt-cell" onclick="playTTT(5)"></div>
+            <div class="ttt-cell" onclick="playTTT(6)"></div>
+            <div class="ttt-cell" onclick="playTTT(7)"></div>
+            <div class="ttt-cell" onclick="playTTT(8)"></div>
+        </div>
+        <button class="game-start-btn" onclick="resetTTT()">Tozalash</button>
+    </div>
+</div>
+
+<div class="game-modal" id="guessModal">
+    <div class="modal-content">
+        <span class="close-btn" onclick="closeGameModal('guessModal')">&times;</span>
+        <h2 style="font-family: var(--display); font-size: 20px; margin-bottom:10px;">Sonni Topish (1-100)</h2>
+        <p id="guessHint" style="color: var(--text-muted); font-size:12px;">Kompyuter son o'yladi...</p><br>
+        <input type="number" id="guessInput" placeholder="Son" style="width:100px; text-align:center;"><br><br>
+        <button class="game-start-btn" onclick="checkGuess()">Tekshirish</button>
+    </div>
+</div>
+
+<div class="game-modal" id="clickerModal">
+    <div class="modal-content">
+        <span class="close-btn" onclick="closeGameModal('clickerModal')">&times;</span>
+        <h2 style="font-family: var(--display); font-size: 20px;">Tezkor Clicker</h2>
+        <p style="font-size:12px; margin: 10px 0;">Vaqt: <span id="clickerTime" style="color:var(--green)">10</span>s | Ball: <span id="clickerScore" style="color:var(--green)">0</span></p>
+        <button id="clickBtn" class="game-start-btn" onclick="registerClick()" disabled style="padding:20px; width:100%;">BOSING!</button><br><br>
+        <button class="game-start-btn" onclick="startClicker()" style="background:transparent; border:1px solid var(--green); color:var(--green);">Boshlash</button>
+    </div>
+</div>
+
+<div class="game-modal" id="rpsModal">
+    <div class="modal-content">
+        <span class="close-btn" onclick="closeGameModal('rpsModal')">&times;</span>
+        <h2 style="font-family: var(--display); font-size: 20px; margin-bottom:15px;">Tosh-Qaychi-Qogoz</h2>
+        <p id="rpsResult" style="color: var(--green); font-size:12px; margin-bottom:15px;">Tanlang:</p>
+        <div style="display:flex; justify-content:center; gap:10px; flex-wrap:wrap;">
+            <button class="game-start-btn" onclick="playRPS('tosh')">✊ Tosh</button>
+            <button class="game-start-btn" onclick="playRPS('qaychi')">✌️ Qaychi</button>
+            <button class="game-start-btn" onclick="playRPS('qogoz')">✋ Qog'oz</button>
+        </div>
+    </div>
+</div>
+ 
+<script>
+  // KURSOR LOGIKASI
+  const cursor = document.getElementById('cursor');
+  const ring = document.getElementById('cursorRing');
+  let mx = 0, my = 0, rx = 0, ry = 0;
+  document.addEventListener('mousemove', e => { mx = e.clientX; my = e.clientY; cursor.style.left = mx + 'px'; cursor.style.top = my + 'px'; });
+  function animRing() {
+    rx += (mx - rx) * 0.12;
+    ry += (my - ry) * 0.12;
+    ring.style.left = rx + 'px';
+    ring.style.top = ry + 'px';
+    requestAnimationFrame(animRing);
+  }
+  animRing();
+  
+  function applyCursorEffects() {
+    document.querySelectorAll('a, button, .chip, .project-card, .game-card, .close-btn, input, textarea').forEach(el => {
+      el.addEventListener('mouseenter', () => { cursor.style.transform = 'translate(-50%,-50%) scale(2)'; ring.style.borderColor = 'var(--green)'; });
+      el.addEventListener('mouseleave', () => { cursor.style.transform = 'translate(-50%,-50%) scale(1)'; ring.style.borderColor = 'var(--green-mid)'; });
+    });
+  }
+  applyCursorEffects();
+ 
+  // SCROLL REVEAL & FOIZ CHIZIQLARI ANIMATSIYASI
+  const observer = new IntersectionObserver(entries => {
+    entries.forEach(e => { 
+      if (e.isIntersecting) { 
+        e.target.style.opacity = '1'; 
+        e.target.style.transform = 'translateY(0)';
+        
+        if(e.target.id === 'skills') {
+          document.querySelectorAll('.progress-bar-fill').forEach(bar => {
+            bar.style.width = bar.getAttribute('data-width');
+          });
+        }
+      } 
+    });
+  }, { threshold: 0.1 });
+  
+  document.querySelectorAll('section').forEach(s => {
+    s.style.opacity = '0';
+    s.style.transform = 'translateY(30px)';
+    s.style.transition = 'opacity 0.7s ease, transform 0.7s ease';
+    observer.observe(s);
+  });
+
+  // MODAL BOSHQARUVI
+  function openGameModal(id) {
+      document.getElementById(id).style.display = 'flex';
+      if(id === 'guessModal') resetGuess();
+  }
+  function closeGameModal(id) {
+      document.getElementById(id).style.display = 'none';
+      if(id === 'snakeModal') clearInterval(snakeInterval);
+  }
+
+  // 1. SNAKE GAME
+  const snakeCanvas = document.getElementById("snakeCanvas");
+  const ctx = snakeCanvas.getContext("2d");
+  const box = 15;
+  let snake, snakeDirection, food, snakeInterval;
+
+  function initSnake() {
+      clearInterval(snakeInterval);
+      snake = [{x: 10*box, y: 10*box}];
+      snakeDirection = "RIGHT";
+      generateFood();
+      snakeInterval = setInterval(renderSnake, 130);
+  }
+  document.addEventListener("keydown", e => {
+      if (e.key === "ArrowLeft" && snakeDirection !== "RIGHT") snakeDirection = "LEFT";
+      else if (e.key === "ArrowUp" && snakeDirection !== "DOWN") snakeDirection = "UP";
+      else if (e.key === "ArrowRight" && snakeDirection !== "LEFT") snakeDirection = "RIGHT";
+      else if (e.key === "ArrowDown" && snakeDirection !== "UP") snakeDirection = "DOWN";
+  });
+  function generateFood() {
+      food = { x: Math.floor(Math.random() * 20) * box, y: Math.floor(Math.random() * 20) * box };
+  }
+  function renderSnake() {
+      ctx.clearRect(0, 0, snakeCanvas.width, snakeCanvas.height);
+      for(let i=0; i<snake.length; i++) {
+          ctx.fillStyle = i === 0 ? "var(--green)" : "var(--green-mid)";
+          ctx.fillRect(snake[i].x, snake[i].y, box, box);
+      }
+      ctx.fillStyle = "#ef4444";
+      ctx.fillRect(food.x, food.y, box, box);
+
+      let hX = snake[0].x; let hY = snake[0].y;
+      if (snakeDirection === "LEFT") hX -= box;
+      if (snakeDirection === "UP") hY -= box;
+      if (snakeDirection === "RIGHT") hX += box;
+      if (snakeDirection === "DOWN") hY += box;
+
+      if (hX === food.x && hY === food.y) generateFood(); else snake.pop();
+      let newHead = {x: hX, y: hY};
+      if (hX < 0 || hX >= snakeCanvas.width || hY < 0 || hY >= snakeCanvas.height || snake.some(s => s.x === newHead.x && s.y === newHead.y)) {
+          clearInterval(snakeInterval); alert("O'yin tugadi!"); return;
+      }
+      snake.unshift(newHead);
+  }
+
+  // 2. TIC TAC TOE
+  let tttBoard = ["","","","","","","","",""]; let tttPlayer = "X";
+  function playTTT(i) {
+      if(tttBoard[i] === "") {
+          tttBoard[i] = tttPlayer; document.querySelectorAll(".ttt-cell")[i].innerText = tttPlayer;
+          if(checkTTTWin()) { alert(tttPlayer + " yutdi! 🎉"); resetTTT(); return; }
+          if(!tttBoard.includes("")) { alert("Durrang!"); resetTTT(); return; }
+          tttPlayer = tttPlayer === "X" ? "O" : "X";
+      }
+  }
+  function checkTTTWin() {
+      const w = [[0,1,2],[3,4,5],[6,7,8],[0,3,6],[1,4,7],[2,5,8],[0,4,8],[2,4,6]];
+      return w.some(c => c.every(i => tttBoard[i] === tttPlayer));
+  }
+  function resetTTT() { tttBoard.fill(""); document.querySelectorAll(".ttt-cell").forEach(c => c.innerText=""); tttPlayer="X"; }
+
+  // 3. GUESS NUMBER
+  let secretNum;
+  function resetGuess() { secretNum = Math.floor(Math.random()*100)+1; document.getElementById("guessHint").innerText="1-100 oralig'ida son o'ylandi..."; }
+  function checkGuess() {
+      let val = parseInt(document.getElementById("guessInput").value);
+      let h = document.getElementById("guessHint");
+      if(val === secretNum) h.innerText="To'g'ri topdingiz! 🎉"; else if(val > secretNum) h.innerText="Kichikroq son kiritib ko'ring! 👇"; else h.innerText="Kattaroq son kiritib ko'ring! 👆";
+  }
+
+  // 4. CLICKER
+  let clicks = 0, tLeft = 10, cInt, cPlay = false;
+  function startClicker() {
+      clicks = 0; tLeft = 10; cPlay = true;
+      document.getElementById("clickerScore").innerText = clicks;
+      document.getElementById("clickBtn").disabled = false;
+      clearInterval(cInt);
+      cInt = setInterval(() => {
+          tLeft--; document.getElementById("clickerTime").innerText = tLeft;
+          if(tLeft<=0) { clearInterval(cInt); document.getElementById("clickBtn").disabled = true; cPlay = false; alert("Natijangiz: " + clicks + " klik!"); }
+      }, 1000);
+  }
+  function registerClick() { if(!cPlay)return; clicks++; document.getElementById("clickerScore").innerText = clicks; }
+
+  // 5. ROCK PAPER SCISSORS
+  function playRPS(u) {
+      const arr = ['tosh','qaychi','qogoz']; const c = arr[Math.floor(Math.random()*3)];
+      let res = document.getElementById("rpsResult");
+      if(u===c) res.innerText=`Durrang! Ikkalangiz ham: ${c}`;
+      else if((u==='tosh'&&c==='qaychi')||(u==='qogoz'&&c==='tosh')||(u==='qaychi'&&c==='qogoz')) res.innerText=`Yutdingiz! Siz: ${u} | Bot: ${c}`;
+      else res.innerText=`Yutqazdingiz! Siz: ${u} | Bot: ${c}`;
+  }
+
+  // Form submit
+  document.getElementById("msgForm").addEventListener("submit", e => { e.preventDefault(); alert("Xabaringiz muvaffaqiyatli jo'natildi!"); document.getElementById("msgForm").reset(); });
+</script>
+</body>
+</html>
